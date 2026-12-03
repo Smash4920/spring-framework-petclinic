@@ -1,16 +1,13 @@
 {
   "name": "Spring Framework Petclinic",
-  "image": "mcr.microsoft.com/devcontainers/universal:2",
-  "features": {
-    "ghcr.io/devcontainers/features/java:1": {
-        "version": "17",
-        "installMaven": "true",
-        "mavenVersion": "3.8.6"
+  "image": "mcr.microsoft.com/devcontainers/java:3-21-bookworm",
+  "forwardPorts": [8080],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "vmware.vscode-boot-dev-pack"
+      ]
     }
-  },
-  "extensions": [
-    "vscjava.vscode-java-pack",
-    "redhat.vscode-xml",
-    "vmware.vscode-boot-dev-pack"
-  ]
+  }
 }

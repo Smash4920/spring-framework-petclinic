@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('vets', ~{::main}, ~{})}">
+<main>
+    <h2 id="veterinarians">Veterinarians</h2>
+    <div class="row">
+        <table id="vetsTable" class="table table-striped" aria-describedby="veterinarians">
+            <thead>
+            <tr><th scope="col">Name</th><th scope="col">Specialties</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="vet : ${vets.vetList}">
+                <td th:text="|${vet.firstName} ${vet.lastName}|"></td>
+                <td>
+                    <span th:each="specialty : ${vet.specialties}" th:text="|${specialty.name} |"></span>
+                    <span th:if="${vet.nrOfSpecialties == 0}">none</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="row">
+        <div class="col-md-2"><a th:href="@{/vets.xml}">View as XML</a></div>
+        <div class="col-md-2"><a th:href="@{/vets.json}">View as JSON</a></div>
+    </div>
+</main>
+</html>

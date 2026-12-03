@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('owners', ~{::main}, ~{fragments/form :: picker})}">
+<main>
+    <h2>New Visit</h2>
+    <strong id="pet">Pet</strong>
+    <table class="table table-striped" aria-describedby="pet">
+        <thead>
+        <tr><th scope="col">Name</th><th scope="col">Birth Date</th><th scope="col">Type</th><th scope="col">Owner</th></tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td th:text="${pet.name}"></td>
+            <td th:text="${#temporals.format(pet.birthDate, 'yyyy/MM/dd')}"></td>
+            <td th:text="${pet.type.name}"></td>
+            <td th:text="|${pet.owner.firstName} ${pet.owner.lastName}|"></td>
+        </tr>
+        </tbody>
+    </table>
+    <form th:object="${visit}" method="post" class="form-horizontal">
+        <div th:replace="~{fragments/form :: input('Date', 'date')}"></div>
+        <div th:replace="~{fragments/form :: input('Description', 'description')}"></div>
+        <div class="form-group">
+            <div class="col-sm-offset-2 col-sm-10">
+                <button class="btn btn-primary" type="submit">Add Visit</button>
+            </div>
+        </div>
+    </form>
+    <br>
+    <strong id="previousVisits">Previous Visits</strong>
+    <table th:replace="~{pets/visitList :: visits(${pet.visits})}"></table>
+</main>
+</html>

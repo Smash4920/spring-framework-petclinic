@@ -46,7 +46,7 @@ import java.util.Set;
 public class Pet extends NamedEntity {
 
     @Column(name = "birth_date")
-    @DateTimeFormat(pattern = "yyyy/MM/dd")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE, fallbackPatterns = "yyyy/MM/dd")
     private LocalDate birthDate;
 
     @ManyToOne
@@ -98,7 +98,7 @@ public class Pet extends NamedEntity {
 
     public List<Visit> getVisits() {
         List<Visit> sortedVisits = new ArrayList<>(getVisitsInternal());
-        sortedVisits.sort(Comparator.comparing(Visit::getDate).reversed());
+        sortedVisits.sort(Comparator.comparing(Visit::getDate, Comparator.nullsLast(Comparator.reverseOrder())));
         return Collections.unmodifiableList(sortedVisits);
     }
 

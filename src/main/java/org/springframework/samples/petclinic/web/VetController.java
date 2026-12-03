@@ -50,12 +50,11 @@ public class VetController {
 
     @GetMapping(value = "/vets.json", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public
-    Vets showJsonVetList() {
+    public Vets showJsonVetList() {
         return getVets();
     }
 
-    @GetMapping(value = "/vets.xml", produces = MediaType.APPLICATION_XML_VALUE)
+    @GetMapping(value = "/vets.xml", produces = "application/xml;charset=UTF-8")
     @ResponseBody
     public
     Vets showXmlVetList() {

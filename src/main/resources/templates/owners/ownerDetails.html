@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('owners', ~{::main}, ~{})}">
+<main>
+    <h2 id="ownerInformation">Owner Information</h2>
+    <table class="table table-striped" aria-describedby="ownerInformation">
+        <tr><th scope="row">Name</th><td><strong th:text="|${owner.firstName} ${owner.lastName}|"></strong></td></tr>
+        <tr><th scope="row">Address</th><td th:text="${owner.address}"></td></tr>
+        <tr><th scope="row">City</th><td th:text="${owner.city}"></td></tr>
+        <tr><th scope="row">Telephone</th><td th:text="${owner.telephone}"></td></tr>
+    </table>
+    <a class="btn btn-primary" th:href="@{/owners/{id}/edit(id=${owner.id})}">Edit Owner</a>
+    <a class="btn btn-primary" th:href="@{/owners/{id}/pets/new(id=${owner.id})}">Add New Pet</a>
+    <br>
+    <br>
+    <br>
+    <h2 id="petsAndVisits">Pets and Visits</h2>
+    <table class="table table-striped" aria-describedby="petsAndVisits">
+        <tr th:each="pet : ${owner.pets}">
+            <th scope="row">
+                <dl class="dl-horizontal">
+                    <dt>Name</dt><dd th:text="${pet.name}"></dd>
+                    <dt>Birth Date</dt><dd th:text="${pet.birthDate}"></dd>
+                    <dt>Type</dt><dd th:text="${pet.type.name}"></dd>
+                </dl>
+            </th>
+            <td>
+                <table class="table-condensed" aria-label="Pet visits">
+                    <thead>
+                    <tr><th scope="col">Visit Date</th><th scope="col">Description</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="visit : ${pet.visits}">
+                        <td th:text="${visit.date}"></td>
+                        <td th:text="${visit.description}"></td>
+                    </tr>
+                    <tr>
+                        <td><a th:href="@{/owners/{ownerId}/pets/{petId}/edit(ownerId=${owner.id},petId=${pet.id})}">Edit Pet</a></td>
+                        <td><a th:href="@{/owners/{ownerId}/pets/{petId}/visits/new(ownerId=${owner.id},petId=${pet.id})}">Add Visit</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </td>
+        </tr>
+    </table>
+</main>
+</html>

@@ -2,14 +2,14 @@ package org.springframework.samples.petclinic.web;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.samples.petclinic.model.Owner;
 import org.springframework.samples.petclinic.model.Pet;
 import org.springframework.samples.petclinic.service.ClinicService;
-import org.springframework.test.context.junit.jupiter.web.SpringJUnitWebConfig;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -19,37 +19,37 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  *
  * @author Colin But
  */
-@SpringJUnitWebConfig(locations = {"classpath:spring/mvc-test-config.xml", "classpath:spring/mvc-core-config.xml" })
 class VisitControllerTests {
 
     private static final int TEST_PET_ID = 1;
 
-    @Autowired
-    private VisitController visitController;
-
-    @Autowired
-    private ClinicService clinicService;
+    private final ClinicService clinicService = mock(ClinicService.class);
 
     private MockMvc mockMvc;
 
     @BeforeEach
     void setup() {
-        this.mockMvc = MockMvcBuilders.standaloneSetup(visitController).build();
+        this.mockMvc = MockMvcBuilders.standaloneSetup(new VisitController(clinicService)).build();
 
-        given(this.clinicService.findPetById(TEST_PET_ID)).willReturn(new Pet());
+        Owner owner = new Owner();
+        owner.setId(1);
+        Pet pet = new Pet();
+        pet.setId(TEST_PET_ID);
+        owner.addPet(pet);
+        given(this.clinicService.findPetById(TEST_PET_ID)).willReturn(pet);
     }
 
     @Test
     void testInitNewVisitForm() throws Exception {
-        mockMvc.perform(get("/owners/*/pets/{petId}/visits/new", TEST_PET_ID))
+        mockMvc.perform(get("/owners/1/pets/{petId}/visits/new", TEST_PET_ID))
             .andExpect(status().isOk())
             .andExpect(view().name("pets/createOrUpdateVisitForm"));
     }
 
     @Test
     void testProcessNewVisitFormSuccess() throws Exception {
-        mockMvc.perform(post("/owners/*/pets/{petId}/visits/new", TEST_PET_ID)
-            .param("name", "George")
+        mockMvc.perform(post("/owners/1/pets/{petId}/visits/new", TEST_PET_ID)
+            .param("date", "2020-02-03")
             .param("description", "Visit Description")
         )
             .andExpect(status().is3xxRedirection())
@@ -58,7 +58,7 @@ class VisitControllerTests {
 
     @Test
     void testProcessNewVisitFormHasErrors() throws Exception {
-        mockMvc.perform(post("/owners/*/pets/{petId}/visits/new", TEST_PET_ID)
+        mockMvc.perform(post("/owners/1/pets/{petId}/visits/new", TEST_PET_ID)
             .param("name", "George")
         )
             .andExpect(model().attributeHasErrors("visit"))
@@ -68,10 +68,10 @@ class VisitControllerTests {
 
     @Test
     void testShowVisits() throws Exception {
-        mockMvc.perform(get("/owners/*/pets/{petId}/visits", TEST_PET_ID))
+        mockMvc.perform(get("/owners/1/pets/{petId}/visits", TEST_PET_ID))
             .andExpect(status().isOk())
             .andExpect(model().attributeExists("visits"))
-            .andExpect(view().name("visitList"));
+            .andExpect(view().name("pets/visitList"));
     }
 
 

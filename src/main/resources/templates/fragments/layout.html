@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(page, content, scripts)">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PetClinic :: a Spring Framework demonstration</title>
+    <link rel="shortcut icon" th:href="@{/resources/images/favicon.png}">
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/4.7.0/css/font-awesome.min.css}">
+    <link rel="stylesheet" th:href="@{/resources/css/petclinic.css}">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" th:href="@{/}" aria-label="PetClinic Home"><span></span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navbar"
+                aria-controls="main-navbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="main-navbar">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li th:classappend="${page == 'home'} ? 'nav-item'">
+                    <a class="nav-link" th:classappend="${page == 'home'} ? 'active'" th:href="@{/}" title="home page">
+                        <span class="fa fa-home" aria-hidden="true"></span> <span>Home</span>
+                    </a>
+                </li>
+                <li th:classappend="${page == 'owners'} ? 'nav-item'">
+                    <a class="nav-link" th:classappend="${page == 'owners'} ? 'active'" th:href="@{/owners/find}" title="find owners">
+                        <span class="fa fa-search" aria-hidden="true"></span> <span>Find owners</span>
+                    </a>
+                </li>
+                <li th:classappend="${page == 'vets'} ? 'nav-item'">
+                    <a class="nav-link" th:classappend="${page == 'vets'} ? 'active'" th:href="@{/vets}" title="veterinarians">
+                        <span class="fa fa-th-list" aria-hidden="true"></span> <span>Veterinarians</span>
+                    </a>
+                </li>
+                <li th:classappend="${page == 'error'} ? 'nav-item'">
+                    <a class="nav-link" th:classappend="${page == 'error'} ? 'active'" th:href="@{/oups}" title="trigger an exception to see how it is handled">
+                        <span class="fa fa-exclamation-triangle" aria-hidden="true"></span> <span>Error</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<div class="container-fluid">
+    <div class="container xd-container">
+        <main th:replace="${content}"></main>
+        <br>
+        <br>
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <img th:src="@{/resources/images/spring-pivotal-logo.png}" alt="Sponsored by Pivotal">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:src="@{/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js}"></script>
+<th:block th:replace="${scripts}"></th:block>
+</body>
+</html>

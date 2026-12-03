@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('owners', ~{::main}, ~{})}">
+<main>
+    <h2 id="owners">Owners</h2>
+    <table id="ownersTable" class="table table-striped" aria-describedby="owners">
+        <thead>
+        <tr>
+            <th scope="col" style="width: 150px;">Name</th>
+            <th scope="col" style="width: 200px;">Address</th>
+            <th scope="col">City</th>
+            <th scope="col" style="width: 120px;">Telephone</th>
+            <th scope="col">Pets</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="owner : ${selections}">
+            <td><a th:href="@{/owners/{id}(id=${owner.id})}" th:text="|${owner.firstName} ${owner.lastName}|"></a></td>
+            <td th:text="${owner.address}"></td>
+            <td th:text="${owner.city}"></td>
+            <td th:text="${owner.telephone}"></td>
+            <td><span th:each="pet : ${owner.pets}" th:text="|${pet.name} |"></span></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</html>

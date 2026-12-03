@@ -15,20 +15,21 @@
  */
 package org.springframework.samples.petclinic.web;
 
+import java.util.Collection;
+
+import jakarta.validation.Valid;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.samples.petclinic.model.Owner;
 import org.springframework.samples.petclinic.model.Pet;
 import org.springframework.samples.petclinic.model.PetType;
 import org.springframework.samples.petclinic.service.ClinicService;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.ModelMap;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
-
-import jakarta.validation.Valid;
-
-import java.util.Collection;
+import org.springframework.web.server.ResponseStatusException;
 
 /**
  * @author Juergen Hoeller
@@ -39,7 +40,7 @@ import java.util.Collection;
 @RequestMapping("/owners/{ownerId}")
 public class PetController {
 
-    private static final String VIEWS_PETS_CREATE_OR_UPDATE_FORM = "pets/createOrUpdatePetForm";
+    private static final String PET_FORM = "pets/createOrUpdatePetForm";
     private final ClinicService clinicService;
 
     public PetController(ClinicService clinicService) {
@@ -53,57 +54,49 @@ public class PetController {
 
     @ModelAttribute("owner")
     public Owner findOwner(@PathVariable("ownerId") int ownerId) {
-        return this.clinicService.findOwnerById(ownerId);
+        Owner owner = this.clinicService.findOwnerById(ownerId);
+        if (owner == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        return owner;
     }
 
-    @InitBinder("owner")
-    public void initOwnerBinder(WebDataBinder dataBinder) {
-        dataBinder.setDisallowedFields("id");
+    @ModelAttribute("pet")
+    public Pet findPet(@PathVariable(name = "petId", required = false) Integer petId,
+            @ModelAttribute(value = "owner", binding = false) Owner owner) {
+        if (petId == null) {
+            return new Pet();
+        }
+        return owner.getPets().stream()
+            .filter(pet -> petId.equals(pet.getId()))
+            .findFirst()
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
     @InitBinder("pet")
     public void initPetBinder(WebDataBinder dataBinder) {
+        dataBinder.setAllowedFields("name", "birthDate", "type");
         dataBinder.setValidator(new PetValidator());
     }
 
-    @GetMapping(value = "/pets/new")
-    public String initCreationForm(Owner owner, ModelMap model) {
-        Pet pet = new Pet();
-        owner.addPet(pet);
-        model.put("pet", pet);
-        return VIEWS_PETS_CREATE_OR_UPDATE_FORM;
+    @GetMapping({"/pets/new", "/pets/{petId}/edit"})
+    public String showForm() {
+        return PET_FORM;
     }
 
-    @PostMapping(value = "/pets/new")
-    public String processCreationForm(Owner owner, @Valid Pet pet, BindingResult result, ModelMap model) {
-        if (StringUtils.hasLength(pet.getName()) && pet.isNew() && owner.getPet(pet.getName(), true) != null){
+    @PostMapping({"/pets/new", "/pets/{petId}/edit"})
+    public String processForm(@Valid @ModelAttribute("pet") Pet pet, BindingResult result,
+            @ModelAttribute(value = "owner", binding = false) Owner owner) {
+        if (pet.isNew() && StringUtils.hasLength(pet.getName()) && owner.getPet(pet.getName(), true) != null) {
             result.rejectValue("name", "duplicate", "already exists");
         }
         if (result.hasErrors()) {
-            model.put("pet", pet);
-            return VIEWS_PETS_CREATE_OR_UPDATE_FORM;
+            return PET_FORM;
         }
 
-        owner.addPet(pet);
-        this.clinicService.savePet(pet);
-        return "redirect:/owners/{ownerId}";
-    }
-
-    @GetMapping(value = "/pets/{petId}/edit")
-    public String initUpdateForm(@PathVariable("petId") int petId, ModelMap model) {
-        Pet pet = this.clinicService.findPetById(petId);
-        model.put("pet", pet);
-        return VIEWS_PETS_CREATE_OR_UPDATE_FORM;
-    }
-
-    @PostMapping(value = "/pets/{petId}/edit")
-    public String processUpdateForm(@Valid Pet pet, BindingResult result, Owner owner, ModelMap model) {
-        if (result.hasErrors()) {
-            model.put("pet", pet);
-            return VIEWS_PETS_CREATE_OR_UPDATE_FORM;
+        if (pet.isNew()) {
+            owner.addPet(pet);
         }
-
-        owner.addPet(pet);
         this.clinicService.savePet(pet);
         return "redirect:/owners/{ownerId}";
     }
