@@ -3,16 +3,15 @@ package org.springframework.samples.petclinic.web;
 import org.assertj.core.util.Lists;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.samples.petclinic.model.Owner;
 import org.springframework.samples.petclinic.service.ClinicService;
-import org.springframework.test.context.junit.jupiter.web.SpringJUnitWebConfig;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.is;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -23,16 +22,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * @author Colin But
  */
 
-@SpringJUnitWebConfig(locations = {"classpath:spring/mvc-test-config.xml", "classpath:spring/mvc-core-config.xml"})
 class OwnerControllerTests {
 
     private static final int TEST_OWNER_ID = 1;
 
-    @Autowired
-    private OwnerController ownerController;
-
-    @Autowired
-    private ClinicService clinicService;
+    private final ClinicService clinicService = mock(ClinicService.class);
 
     private MockMvc mockMvc;
 
@@ -40,7 +34,7 @@ class OwnerControllerTests {
 
     @BeforeEach
     void setup() {
-        this.mockMvc = MockMvcBuilders.standaloneSetup(ownerController).build();
+        this.mockMvc = MockMvcBuilders.standaloneSetup(new OwnerController(clinicService)).build();
 
         george = new Owner();
         george.setId(TEST_OWNER_ID);
@@ -68,7 +62,7 @@ class OwnerControllerTests {
             .param("lastName", "Bloggs")
             .param("address", "123 Caramel Street")
             .param("city", "London")
-            .param("telephone", "01316761638")
+            .param("telephone", "0131676163")
         )
             .andExpect(status().is3xxRedirection());
     }
@@ -146,7 +140,7 @@ class OwnerControllerTests {
             .param("lastName", "Bloggs")
             .param("address", "123 Caramel Street")
             .param("city", "London")
-            .param("telephone", "01616291589")
+            .param("telephone", "0161629158")
         )
             .andExpect(status().is3xxRedirection())
             .andExpect(view().name("redirect:/owners/{ownerId}"));
@@ -158,6 +152,8 @@ class OwnerControllerTests {
             .param("firstName", "Joe")
             .param("lastName", "Bloggs")
             .param("city", "London")
+            .param("address", "")
+            .param("telephone", "")
         )
             .andExpect(status().isOk())
             .andExpect(model().attributeHasErrors("owner"))

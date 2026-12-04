@@ -1,29 +1,12 @@
-================================================================================
-===        Spring PetClinic sample application - PostgreSQL Configuration    ===
-================================================================================
+PostgreSQL setup for Spring PetClinic
 
-@author Sam Brannen
-@author Costin Leau
+See "Choose a database" in the project readme.md for setup and environment
+variables. Run schema.sql and then data.sql against a new sample database
+before starting PetClinic. Do not reapply the scripts to a populated database.
 
---------------------------------------------------------------------------------
+Build with Java 21 and start the executable JAR:
+  ./mvnw -B verify
+  java -jar target/petclinic.jar --spring.profiles.active=postgresql
 
-1) Download and install the PostgreSQL database,
-   which can be found here: https://www.postgresql.org/download/
-
-2) Dependency for postgresql-driver included in Petclinic pom.xml file.
-   See the PostgreSQL maven profile.
-   Alternatively, download PostgreSQL JDBC driver from here: https://jdbc.postgresql.org/download.html
-   and copy the PostgreSQL JDBC driver JAR file (e.g., postgresql-9.4.1211.jre7.jar) into
-   the db/postgesql directory.
-
-3) Open psql and create the PetClinic database:
- 
-	CREATE DATABASE petclinic
-  	WITH OWNER = postgres
-       ENCODING = 'UTF8'
-       TABLESPACE = pg_default
-       CONNECTION LIMIT = -1;
-
-4) If required, change connection parameters into the PostgreSQL profile of the pom.xml.
-   Build and starth the web app with the PostgreSQL profile:
-   ./mvnw tomcat7:run -P PostgreSQL
+The JDBC driver is bundled, but automatic external database initialization is
+disabled. The runtime profile does not rerun the SQL scripts at startup.

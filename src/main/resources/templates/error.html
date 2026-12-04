@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('error', ~{::main}, ~{})}">
+<main>
+    <img th:src="@{/resources/images/pets.png}" alt="A cat and a dog">
+    <h2>Something happened...</h2>
+    <p th:if="${message != null and !#strings.isEmpty(message)}" th:text="${message}"></p>
+</main>
+</html>

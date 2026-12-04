@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('owners', ~{::main}, ~{})}">
+<main>
+    <h2 id="previousVisits" th:text="|Visits for ${pet.name}|">Visits</h2>
+    <table class="table table-striped" aria-describedby="previousVisits" th:fragment="visits(visits)">
+        <thead>
+        <tr><th scope="col">Date</th><th scope="col">Description</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="visit : ${visits}">
+            <td th:text="${#temporals.format(visit.date, 'yyyy/MM/dd')}"></td>
+            <td th:text="${visit.description}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <a th:href="@{/owners/{id}(id=${pet.owner.id})}">Back to Owner</a>
+</main>
+</html>

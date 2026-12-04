@@ -45,12 +45,12 @@ public class PetValidator implements Validator {
         }
 
         // type validation
-        if (pet.isNew() && pet.getType() == null) {
+        if (pet.getType() == null && !errors.hasFieldErrors("type")) {
             errors.rejectValue("type", REQUIRED, REQUIRED);
         }
 
         // birth date validation
-        if (pet.getBirthDate() == null) {
+        if (pet.getBirthDate() == null && !errors.hasFieldErrors("birthDate")) {
             errors.rejectValue("birthDate", REQUIRED, REQUIRED);
         }
     }

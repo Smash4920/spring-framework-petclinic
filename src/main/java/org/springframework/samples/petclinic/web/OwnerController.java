@@ -20,14 +20,15 @@ import java.util.Map;
 
 import jakarta.validation.Valid;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.samples.petclinic.model.Owner;
 import org.springframework.samples.petclinic.service.ClinicService;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.server.ResponseStatusException;
 
 /**
  * @author Juergen Hoeller
@@ -47,13 +48,23 @@ public class OwnerController {
 
     @InitBinder
     public void setAllowedFields(WebDataBinder dataBinder) {
-        dataBinder.setDisallowedFields("id");
+        dataBinder.setAllowedFields("firstName", "lastName", "address", "city", "telephone");
+    }
+
+    @ModelAttribute("owner")
+    public Owner loadOwner(@PathVariable(name = "ownerId", required = false) Integer ownerId) {
+        if (ownerId == null) {
+            return new Owner();
+        }
+        Owner owner = this.clinicService.findOwnerById(ownerId);
+        if (owner == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        return owner;
     }
 
     @GetMapping(value = "/owners/new")
-    public String initCreationForm(Map<String, Object> model) {
-        Owner owner = new Owner();
-        model.put("owner", owner);
+    public String initCreationForm() {
         return VIEWS_OWNER_CREATE_OR_UPDATE_FORM;
     }
 
@@ -68,8 +79,7 @@ public class OwnerController {
     }
 
     @GetMapping(value = "/owners/find")
-    public String initFindForm(Map<String, Object> model) {
-        model.put("owner", new Owner());
+    public String initFindForm() {
         return "owners/findOwners";
     }
 
@@ -99,19 +109,16 @@ public class OwnerController {
     }
 
     @GetMapping(value = "/owners/{ownerId}/edit")
-    public String initUpdateOwnerForm(@PathVariable("ownerId") int ownerId, Model model) {
-        Owner owner = this.clinicService.findOwnerById(ownerId);
-        model.addAttribute(owner);
+    public String initUpdateOwnerForm() {
         return VIEWS_OWNER_CREATE_OR_UPDATE_FORM;
     }
 
     @PostMapping(value = "/owners/{ownerId}/edit")
-    public String processUpdateOwnerForm(@Valid Owner owner, BindingResult result, @PathVariable("ownerId") int ownerId) {
+    public String processUpdateOwnerForm(@Valid Owner owner, BindingResult result) {
         if (result.hasErrors()) {
             return VIEWS_OWNER_CREATE_OR_UPDATE_FORM;
         }
 
-        owner.setId(ownerId);
         this.clinicService.saveOwner(owner);
         return "redirect:/owners/{ownerId}";
     }
@@ -119,14 +126,12 @@ public class OwnerController {
     /**
      * Custom handler for displaying an owner.
      *
-     * @param ownerId the ID of the owner to display
+     * @param owner the owner to display
      * @return a ModelMap with the model attributes for the view
      */
     @GetMapping("/owners/{ownerId}")
-    public ModelAndView showOwner(@PathVariable("ownerId") int ownerId) {
-        ModelAndView mav = new ModelAndView("owners/ownerDetails");
-        mav.addObject(this.clinicService.findOwnerById(ownerId));
-        return mav;
+    public ModelAndView showOwner(@ModelAttribute(value = "owner", binding = false) Owner owner) {
+        return new ModelAndView("owners/ownerDetails", "owner", owner);
     }
 
 }

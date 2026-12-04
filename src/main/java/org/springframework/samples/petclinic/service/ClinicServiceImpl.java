@@ -18,6 +18,7 @@ package org.springframework.samples.petclinic.service;
 import java.util.Collection;
 
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.samples.petclinic.model.Owner;
 import org.springframework.samples.petclinic.model.Pet;
 import org.springframework.samples.petclinic.model.PetType;
@@ -66,13 +67,27 @@ public class ClinicServiceImpl implements ClinicService {
     @Override
     @Transactional(readOnly = true)
     public Collection<Owner> findOwnerByLastName(String lastName) {
-        return ownerRepository.findByLastName(lastName);
+        return ownerRepository.findByLastNameStartingWith(lastName);
     }
 
     @Override
     @Transactional
     public void saveOwner(Owner owner) {
-        ownerRepository.save(owner);
+        if (owner.isNew()) {
+            ownerRepository.save(owner);
+            return;
+        }
+
+        Owner managed = ownerRepository.findById(owner.getId());
+        if (managed == null) {
+            throw new OptimisticLockingFailureException("Owner no longer exists: " + owner.getId());
+        }
+        // Do not merge the detached pets from the owner form's snapshot.
+        managed.setFirstName(owner.getFirstName());
+        managed.setLastName(owner.getLastName());
+        managed.setAddress(owner.getAddress());
+        managed.setCity(owner.getCity());
+        managed.setTelephone(owner.getTelephone());
     }
 
 
@@ -99,13 +114,14 @@ public class ClinicServiceImpl implements ClinicService {
     @Transactional(readOnly = true)
     @Cacheable(value = "vets")
     public Collection<Vet> findVets() {
-        return vetRepository.findAll();
+        return vetRepository.findAllByOrderByLastNameAscFirstNameAscIdAsc();
     }
 
-	@Override
-	public Collection<Visit> findVisitsByPetId(int petId) {
-		return visitRepository.findByPetId(petId);
-	}
+    @Override
+    @Transactional(readOnly = true)
+    public Collection<Visit> findVisitsByPetId(int petId) {
+        return visitRepository.findByPetId(petId);
+    }
 
 
 }

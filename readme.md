@@ -1,235 +1,93 @@
 # Spring PetClinic Sample Application
 
-[![Java CI with Maven](https://github.com/spring-petclinic/spring-framework-petclinic/actions/workflows/maven-build.yml/badge.svg)](https://github.com/spring-petclinic/spring-framework-petclinic/actions/workflows/maven-build.yml)
+[![Java CI on main branch](https://github.com/spring-petclinic/spring-framework-petclinic/actions/workflows/maven-build-main.yml/badge.svg)](https://github.com/spring-petclinic/spring-framework-petclinic/actions/workflows/maven-build-main.yml)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=spring-petclinic_spring-framework-petclinic&metric=alert_status)](https://sonarcloud.io/dashboard?id=spring-petclinic_spring-framework-petclinic)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=spring-petclinic_spring-framework-petclinic&metric=coverage)](https://sonarcloud.io/dashboard?id=spring-petclinic_spring-framework-petclinic)
 
-Approved by the Spring team, this repo is a fork of the [spring-projects/spring-petclinic](https://github.com/spring-projects/spring-petclinic).
-It allows the Spring community to maintain a Petclinic version with a plain old **Spring Framework configuration**
-and with a **3-layer architecture** (i.e. presentation --> service --> repository).
-The "canonical" implementation is now based on Spring Boot, Thymeleaf and [aggregate-oriented domain]([https://github.com/spring-projects/spring-petclinic/pull/200). 
+This Spring team-approved fork of [Spring PetClinic](https://github.com/spring-projects/spring-petclinic) demonstrates a three-layer architecture: web, service, and repository. It uses Java 21, Spring Boot 4.1, Thymeleaf, and Spring Data JPA.
 
+## Run locally
 
-## Understanding the Spring Petclinic application with a few diagrams
+Install a Java 21 JDK and Git. Use the included Maven Wrapper; a separate Maven installation and servlet container are not required.
 
-[See the presentation here](http://fr.slideshare.net/AntoineRey/spring-framework-petclinic-sample-application) (2017 update)
-
-## Running petclinic locally
-
-### With Maven command line
-```
+```sh
 git clone https://github.com/spring-petclinic/spring-framework-petclinic.git
 cd spring-framework-petclinic
-./mvnw jetty:run-war
-# For Windows : ./mvnw.cmd jetty:run-war
+./mvnw spring-boot:run
 ```
 
-### With Docker
-```
-docker run -p 8080:8080 springcommunity/spring-framework-petclinic
-```
+On Windows, use `.\mvnw.cmd spring-boot:run`.
 
-You can then access petclinic here: [http://localhost:8080/](http://localhost:8080/)
+Open [http://localhost:8080/](http://localhost:8080/). The default H2 database starts with sample data and discards changes when the application stops. The vets directory is available at `/vets`, `/vets.json`, and `/vets.xml`.
 
-<img width="1042" alt="petclinic-screenshot" src="https://cloud.githubusercontent.com/assets/838318/19727082/2aee6d6c-9b8e-11e6-81fe-e889a5ddfded.png">
+### Build and run the executable JAR
 
-## In case you find a bug/suggested improvement for Spring Petclinic
-
-Our issue tracker is available here: https://github.com/spring-petclinic/spring-framework-petclinic/issues
-
-
-## Database configuration
-
-In its default configuration, Petclinic uses an in-memory database (H2) which gets populated at startup with data.
-
-A similar setups is provided for MySQL and PostgreSQL in case a persistent database configuration is needed.
-To run petclinic locally using persistent database, it is needed to run with profile defined in main pom.xml file.
-
-For MySQL database, it is needed to run with 'MySQL' profile defined in main pom.xml file.
-
-```
-./mvnw jetty:run-war -P MySQL
+```sh
+./mvnw -B verify
+java -jar target/petclinic.jar
 ```
 
-Before do this, would be good to check properties defined in MySQL profile inside pom.xml file.
+To serve under a different port and context path, for example:
 
-```
-<properties>
-    <jpa.database>MYSQL</jpa.database>
-    <jdbc.driverClassName>com.mysql.cj.jdbc.Driver</jdbc.driverClassName>
-    <jdbc.url>jdbc:mysql://localhost:3306/petclinic?useUnicode=true</jdbc.url>
-    <jdbc.username>petclinic</jdbc.username>
-    <jdbc.password>petclinic</jdbc.password>
-</properties>
-```      
-
-You could start MySQL locally with whatever installer works for your OS, or with docker:
-
-```
-docker run -e MYSQL_USER=petclinic -e MYSQL_PASSWORD=petclinic -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=petclinic -p 3306:3306 mysql:5.7.8
+```sh
+java -jar target/petclinic.jar --server.port=8081 --server.servlet.context-path=/clinic
 ```
 
-For PostgreSQL database, it is needed to run with 'PostgreSQL' profile defined in main pom.xml file.
+Open [http://localhost:8081/clinic/](http://localhost:8081/).
 
-```
-./mvnw jetty:run-war -P PostgreSQL
-```
+### Run in Docker
 
-Before do this, would be good to check properties defined in PostgreSQL profile inside pom.xml file.
+Build the Java 21 application JAR first; the image only packages the runtime and that JAR.
 
-```
-<properties>
-    <jpa.database>POSTGRESQL</jpa.database>
-    <jdbc.driverClassName>org.postgresql.Driver</jdbc.driverClassName>
-    <jdbc.url>jdbc:postgresql://localhost:5432/petclinic</jdbc.url>
-    <jdbc.username>postgres</jdbc.username>
-    <jdbc.password>petclinic</jdbc.password>
-</properties>
-```
-You could also start PostgreSQL locally with whatever installer works for your OS, or with docker:
-
-```
-docker run --name postgres-petclinic -e POSTGRES_PASSWORD=petclinic -e POSTGRES_DB=petclinic -p 5432:5432 -d postgres:9.6.0
+```sh
+./mvnw -B verify
+docker build -t petclinic:local .
+docker run --rm -p 127.0.0.1:8080:8080 petclinic:local
 ```
 
-## Persistence layer choice
+Open [http://localhost:8080/](http://localhost:8080/). This starts a local container with the default H2 sample data and does not publish an image.
 
-The persistence layer have 3 available implementations: JPA (default), JDBC and Spring Data JPA.
-The default JPA implementation could be changed by using a Spring profile: `jdbc`, `spring-data-jpa` and `jpa`.  
-As an example, you may use the `-Dspring.profiles.active=jdbc` VM options to start the application with the JDBC implementation.
+## Choose a database
 
-```
-./mvnw jetty:run-war -Dspring.profiles.active=jdbc
-```
+Select a Spring Boot profile at runtime, not a Maven build profile. All database choices use the same Spring Data JPA repositories and executable JAR.
 
-## Compiling the CSS
+| Database | Profile | Initialization |
+| --- | --- | --- |
+| H2 | `h2` (default) | In memory, with sample data loaded on startup |
+| HSQLDB | `hsqldb` | In memory, with sample data loaded on startup |
+| MySQL | `mysql` | Prepare a separate database before starting the app |
+| PostgreSQL | `postgresql` | Prepare a separate database before starting the app |
 
-There is a `petclinic.css` in `src/main/webapp/resources/resources/css`. 
-It was generated from the `petclinic.scss` source, combined with the [Bootstrap](https://getbootstrap.com/) library.
-If you make changes to the `scss`, or upgrade Bootstrap, you will need to re-compile the CSS resources
-using the Maven profile "css", i.e. `./mvnw generate-resources -P css`.
+For example, to use HSQLDB:
 
-## Working with Petclinic in your IDE
-
-### Prerequisites
-The following items should be installed in your system:
-* Java 17 or newer (full JDK not a JRE)
-* Maven 3.8+ (https://maven.apache.org/install.html)
-* git command line tool (https://help.github.com/articles/set-up-git)
-* Jetty 11.0+ or Tomcat 11+
-* Your prefered IDE 
-  * Eclipse with the m2e plugin. Note: when m2e is available, there is an m2 icon in Help -> About dialog. If m2e is not there, just follow the install process here: http://www.eclipse.org/m2e/
-  * [Spring Tools Suite](https://spring.io/tools) (STS)
-  * IntelliJ IDEA
-
-
-### Steps:
-
-1) On the command line
-```
-git clone https://github.com/spring-petclinic/spring-framework-petclinic.git
+```sh
+java -jar target/petclinic.jar --spring.profiles.active=hsqldb
 ```
 
-2) Inside Eclipse or STS
-```
-File -> Import -> Maven -> Existing Maven project
-```
-Then either build on the command line `./mvnw generate-resources` or using the Eclipse launcher (right click on project and `Run As -> Maven install`) to generate the CSS.
-Configure a Jetty or a Tomcat web container then deploy the `spring-petclinic.war` file.
+### MySQL and PostgreSQL
 
-3) Inside IntelliJ IDEA
+1. Create an empty `petclinic` database. Before the first run, use an account with schema creation privileges to run the matching `schema.sql` and then `data.sql` against that database. The scripts are in [`src/main/resources/db/mysql`](src/main/resources/db/mysql) and [`src/main/resources/db/postgresql`](src/main/resources/db/postgresql). `data.sql` loads the sample data, including pet types and vets.
+2. Give the application account read/write access to the tables and, on PostgreSQL, permission to use their ID sequences.
+3. Set `SPRING_DATASOURCE_PASSWORD` in the environment. The application does not ship with a database password. To override the local defaults, set `SPRING_DATASOURCE_URL` and `SPRING_DATASOURCE_USERNAME` in the environment. The defaults are `jdbc:mysql://localhost:3306/petclinic?useUnicode=true` with user `petclinic`, or `jdbc:postgresql://localhost:5432/petclinic` with user `postgres`. Use a dedicated application account rather than a database administrator outside local development.
+4. Run `java -jar target/petclinic.jar --spring.profiles.active=mysql` or `java -jar target/petclinic.jar --spring.profiles.active=postgresql`.
 
-In the main menu, select `File > Open` and select the Petclinic [pom.xml](pom.xml). Click on the `Open` button.
+The application does not run these scripts at startup for external databases. Do not reapply the demo scripts to a populated database, especially the PostgreSQL schema script, which resets ID sequences. Back up an existing database and check that its schema matches before switching versions.
 
-CSS files are generated from the Maven build. You can either build them on the command line `./mvnw generate-resources` 
-or right click on the `spring-petclinic` project then `Maven -> Generates sources and Update Folders`.
+## Work on the application
 
-Go to the `Run -> Edit Configuration` then configure a Tomcat or a Jetty web container. Deploy the `spring-petclinic.war` file.
-Run the application by clicking on the `Run` icon.
+- Import [`pom.xml`](pom.xml) as a Maven project in your IDE, select JDK 21, and run `org.springframework.samples.petclinic.PetClinicApplication` as a Java application. The devcontainer includes a Java 21 JDK and forwards port 8080.
+- Find templates in [`src/main/resources/templates`](src/main/resources/templates). Static assets live in [`src/main/resources/static`](src/main/resources/static); WebJar dependencies are declared in [`pom.xml`](pom.xml).
+- Sass sources are in [`src/main/scss`](src/main/scss). After Sass or Bootstrap changes, run `./mvnw -Pcss generate-resources` to regenerate the checked-in CSS in [`src/main/resources/static/resources/css`](src/main/resources/static/resources/css).
+- Run `./mvnw -B verify` before submitting a change.
 
+## Migration from the WAR
 
-4) Navigate to Petclinic
+- Replace WAR deployment and `jetty:run-war` with `java -jar target/petclinic.jar` or `./mvnw spring-boot:run`. The application starts its own web server.
+- Move XML or Maven-profile environment settings to Spring Boot application properties, environment variables, or command-line flags. For a former servlet deployment path, use `server.servlet.context-path`.
+- Remove the legacy `jdbc`, `jpa`, and `spring-data-jpa` implementation selectors. Database profiles now select connectivity and initialization only.
+- Thymeleaf templates and fragments replace JSP views and custom tags. The vets HTML, JSON, and XML routes remain available.
+- Use the [`Dockerfile`](Dockerfile) and the executable JAR instead of the legacy Jib/Jetty WAR image.
 
-Visit [http://localhost:8080](http://localhost:8080) in your browser.
+## Contributing
 
-
-## Working with Petclinic in IntelliJ IDEA
-
-### prerequisites
-The following items should be installed in your system:
-
-
-## Looking for something in particular?
-
-| Java Config |   |
-|-------------|---|
-| Java config branch | Petclinic uses XML configuration by default. In case you'd like to use Java Config instead, there is a Java Config branch available [here](https://github.com/spring-petclinic/spring-framework-petclinic/tree/javaconfig) |
-
-| Inside the 'Web' layer | Files |
-|------------------------|-------|
-| Spring MVC - XML integration | [mvc-view-config.xml](src/main/resources/spring/mvc-view-config.xml)  |
-| Spring MVC - ContentNegotiatingViewResolver| [mvc-view-config.xml](src/main/resources/spring/mvc-view-config.xml) |
-| JSP custom tags | [WEB-INF/tags](src/main/webapp/WEB-INF/tags), [createOrUpdateOwnerForm.jsp](src/main/webapp/WEB-INF/jsp/owners/createOrUpdateOwnerForm.jsp)|
-| JavaScript dependencies | [JavaScript libraries are declared as webjars in the pom.xml](pom.xml) |
-| Static resources config | [Resource mapping in Spring configuration](/src/main/resources/spring/mvc-core-config.xml#L30) |
-| Static resources usage | [htmlHeader.tag](src/main/webapp/WEB-INF/tags/htmlHeader.tag), [footer.tag](src/main/webapp/WEB-INF/tags/footer.tag) |
-| Thymeleaf | In the late 2016, the original [Spring Petclinic](https://github.com/spring-projects/spring-petclinic) has moved from JSP to Thymeleaf. |
-
-| 'Service' and 'Repository' layers | Files |
-|-----------------------------------|-------|
-| Transactions | [business-config.xml](src/main/resources/spring/business-config.xml), [ClinicServiceImpl.java](src/main/java/org/springframework/samples/petclinic/service/ClinicServiceImpl.java) |
-| Cache | [tools-config.xml](src/main/resources/spring/tools-config.xml), [ClinicServiceImpl.java](src/main/java/org/springframework/samples/petclinic/service/ClinicServiceImpl.java) |
-| Bean Profiles | [business-config.xml](src/main/resources/spring/business-config.xml), [ClinicServiceJdbcTests.java](src/test/java/org/springframework/samples/petclinic/service/ClinicServiceJdbcTests.java), [PetclinicInitializer.java](src/main/java/org/springframework/samples/petclinic/PetclinicInitializer.java) |
-| JDBC | [business-config.xml](src/main/resources/spring/business-config.xml), [jdbc folder](src/main/java/org/springframework/samples/petclinic/repository/jdbc) |
-| JPA | [business-config.xml](src/main/resources/spring/business-config.xml), [jpa folder](src/main/java/org/springframework/samples/petclinic/repository/jpa) |
-| Spring Data JPA | [business-config.xml](src/main/resources/spring/business-config.xml), [springdatajpa folder](src/main/java/org/springframework/samples/petclinic/repository/springdatajpa) |
-
-
-## Publishing a Docker image
-
-This application uses [Google Jib]([https://github.com/GoogleContainerTools/jib) to build an optimized Docker image
-into the [Docker Hub](https://cloud.docker.com/u/springcommunity/repository/docker/springcommunity/spring-framework-petclinic/)
-repository.
-The [pom.xml](pom.xml) has been configured to publish the image with a the `springcommunity/spring-framework-petclinic` image name.
-
-Jib containerizes this WAR project by using the [distroless Jetty](https://github.com/GoogleContainerTools/distroless/tree/master/java/jetty) as a base image.
-
-Build and push the container image of Petclinic to the Docker Hub registry:
-```
-mvn jib:build
-```
-
-
-## Interesting Spring Petclinic forks
-
-The Spring Petclinic master branch in the main [spring-projects](https://github.com/spring-projects/spring-petclinic)
-GitHub org is the "canonical" implementation, currently based on Spring Boot and Thymeleaf.
-
-This [spring-framework-petclinic](https://github.com/spring-petclinic/spring-framework-petclinic) project is one of the [several forks](https://spring-petclinic.github.io/docs/forks.html) 
-hosted in a special GitHub org: [spring-petclinic](https://github.com/spring-petclinic).
-If you have a special interest in a different technology stack
-that could be used to implement the Pet Clinic then please join the community there.
-
-
-## Interaction with other open source projects
-
-One of the best parts about working on the Spring Petclinic application is that we have the opportunity to work in direct contact with many Open Source projects. We found some bugs/suggested improvements on various topics such as Spring, Spring Data, Bean Validation and even Eclipse! In many cases, they've been fixed/implemented in just a few days.
-Here is a list of them:
-
-| Name | Issue |
-|------|-------|
-| Spring JDBC: simplify usage of NamedParameterJdbcTemplate | [SPR-10256](https://github.com/spring-projects/spring-framework/issues/14889) and [SPR-10257](https://github.com/spring-projects/spring-framework/issues/14890) |
-| Bean Validation / Hibernate Validator: simplify Maven dependencies and backward compatibility |[HV-790](https://hibernate.atlassian.net/browse/HV-790) and [HV-792](https://hibernate.atlassian.net/browse/HV-792) |
-| Spring Data: provide more flexibility when working with JPQL queries | [DATAJPA-292](https://github.com/spring-projects/spring-data-jpa/issues/704) |
-| Dandelion: improves the DandelionFilter for Jetty support | [113](https://github.com/dandelion/dandelion/issues/113) |
-
-
-# Contributing
-
-The [issue tracker](/issues) is the preferred channel for bug reports, features requests and submitting pull requests.
-
-For pull requests, editor preferences are available in the [editor config](.editorconfig) for easy use in common text editors. Read more and download plugins at <http://editorconfig.org>.
-
-
-
-
+Report bugs and suggest improvements in the [issue tracker](https://github.com/spring-petclinic/spring-framework-petclinic/issues). See [other PetClinic forks](https://spring-petclinic.github.io/docs/forks.html) for examples using different stacks. Editor preferences are available in [`.editorconfig`](.editorconfig).

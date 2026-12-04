@@ -15,77 +15,74 @@
  */
 package org.springframework.samples.petclinic.web;
 
-import java.util.Map;
+import java.time.LocalDate;
 
 import jakarta.validation.Valid;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.samples.petclinic.model.Pet;
 import org.springframework.samples.petclinic.model.Visit;
 import org.springframework.samples.petclinic.service.ClinicService;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 /**
  * @author Juergen Hoeller
  * @author Ken Krebs
  * @author Arjen Poutsma
- * @author Michael Isvy
  */
 @Controller
+@RequestMapping("/owners/{ownerId}/pets/{petId}/visits")
 public class VisitController {
 
+    private static final String VISIT_FORM = "pets/createOrUpdateVisitForm";
     private final ClinicService clinicService;
 
     public VisitController(ClinicService clinicService) {
         this.clinicService = clinicService;
     }
 
-    @InitBinder
+    @InitBinder("visit")
     public void setAllowedFields(WebDataBinder dataBinder) {
-        dataBinder.setDisallowedFields("id");
+        dataBinder.setAllowedFields("date", "description");
     }
 
-    /**
-     * Called before each and every @GetMapping or @PostMapping annotated method.
-     * 2 goals:
-     * - Make sure we always have fresh data
-     * - Since we do not use the session scope, make sure that Pet object always has an id
-     * (Even though id is not part of the form fields)
-     *
-     * @param petId the pet identifier from the URI
-     * @return Pet
-     */
-    @ModelAttribute("visit")
-    public Visit loadPetWithVisit(@PathVariable("petId") int petId) {
+    @ModelAttribute("pet")
+    public Pet loadPet(@PathVariable("ownerId") int ownerId, @PathVariable("petId") int petId) {
         Pet pet = this.clinicService.findPetById(petId);
-        Visit visit = new Visit();
-        pet.addVisit(visit);
-        return visit;
-    }
-
-    // Spring MVC calls method loadPetWithVisit(...) before initNewVisitForm is called
-    @GetMapping(value = "/owners/*/pets/{petId}/visits/new")
-    public String initNewVisitForm(@PathVariable("petId") int petId, Map<String, Object> model) {
-        return "pets/createOrUpdateVisitForm";
-    }
-
-    // Spring MVC calls method loadPetWithVisit(...) before processNewVisitForm is called
-    @PostMapping(value = "/owners/{ownerId}/pets/{petId}/visits/new")
-    public String processNewVisitForm(@Valid Visit visit, BindingResult result) {
-        if (result.hasErrors()) {
-            return "pets/createOrUpdateVisitForm";
+        if (pet == null || pet.getOwner().getId() != ownerId) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
+        return pet;
+    }
 
+    @GetMapping("/new")
+    public String initNewVisitForm(Model model) {
+        Visit visit = new Visit();
+        visit.setDate(LocalDate.now());
+        model.addAttribute("visit", visit);
+        return VISIT_FORM;
+    }
+
+    @PostMapping("/new")
+    public String processNewVisitForm(@Valid Visit visit, BindingResult result,
+            @ModelAttribute(value = "pet", binding = false) Pet pet) {
+        if (result.hasErrors()) {
+            return VISIT_FORM;
+        }
+        visit.setPet(pet);
         this.clinicService.saveVisit(visit);
         return "redirect:/owners/{ownerId}";
     }
 
-    @GetMapping(value = "/owners/*/pets/{petId}/visits")
-    public String showVisits(@PathVariable int petId, Map<String, Object> model) {
-        model.put("visits", this.clinicService.findPetById(petId).getVisits());
-        return "visitList";
+    @GetMapping
+    public String showVisits(@ModelAttribute(value = "pet", binding = false) Pet pet, Model model) {
+        model.addAttribute("visits", pet.getVisits());
+        return "pets/visitList";
     }
 
 }
